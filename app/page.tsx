@@ -7,20 +7,10 @@ import { PopularSection } from '@/components/shaky-popular-section';
 import { ComunidadSection } from '@/components/shaky-comunidad-section';
 import { FeatureBanners } from '@/components/shaky-feature-banners';
 import { LocationSection, NewsletterSection } from '@/components/shaky-footer-extras';
-import { useEffect } from 'react';
-
-/** El diseño anterior vive bajo .home-legacy. La clase va en <html> para que
- *  tambien alcance los dialogos, que Radix monta fuera del arbol de la pagina. */
-function useLegacyScope() {
-  useEffect(() => {
-    document.documentElement.classList.add('home-legacy');
-    return () => document.documentElement.classList.remove('home-legacy');
-  }, []);
-}
 
 const QUICK_LINKS: [LucideIcon, string, string, string][] = [
   [Calculator, 'Calcula tus macros', 'Descubre lo que tu cuerpo necesita.', '/calculadoras'],
-  [Dumbbell, 'Encuentra tu plato', 'Cuéntanos qué entrenaste hoy.', '/calculadoras#quiz'],
+  [Dumbbell, 'Quiz', 'Cuéntanos qué entrenaste hoy.', '/quiz'],
   [CalendarDays, 'Programa tu pedido', 'Tú entrenas. Nosotros cocinamos.', '/checkout'],
   [Utensils, 'Explora el menú', 'Comer bien también sabe brutal.', '/menu'],
 ];
@@ -28,6 +18,7 @@ const QUICK_LINKS: [LucideIcon, string, string, string][] = [
 function HomeContent() {
   return (
     <>
+      <div className="home-legacy">
       <section className="hero wrap">
         <div className="hero-copy">
           <div className="eyebrow">COMIDA REAL. OBJETIVOS REALES.</div>
@@ -63,21 +54,25 @@ function HomeContent() {
       </section>
 
       <PopularSection />
+      </div>
       <MenuPreviewSection />
+      <div className="home-legacy">
       <FeatureBanners />
       <div className="melt melt-community" />
       <ComunidadSection />
+      </div>
     </>
   );
 }
 
 export default function HomePage() {
-  useLegacyScope();
   return (
     <>
       <main id="inicio"><HomeContent /></main>
-      <LocationSection />
-      <NewsletterSection />
+      <div className="home-legacy">
+        <LocationSection />
+        <NewsletterSection />
+      </div>
     </>
   );
 }

@@ -209,6 +209,15 @@
   text-decoration: underline; cursor: pointer;
 }
 
+.ck-schedule-summary { padding-bottom: 18px; }
+.ck-schedule-summary > header { margin-bottom: 12px; }
+.ck-schedule-summary > header p { margin: 2px 0 0; color: #5f5f5f; font-size: 14px; }
+.ck-schedule-details { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.ck-schedule-details > span { display: inline-flex; align-items: center; gap: 7px; color: #333; font-size: 14px; font-weight: 600; }
+.ck-schedule-details > span svg { color: #766500; }
+.ck-schedule-details > button { margin-left: auto; padding: 9px 13px; border: 1px solid #b8b8b0; border-radius: 999px; color: #0b0b0b; font-size: 12px; font-weight: 700; }
+.ck-schedule-details > button:hover { background: #fffceb; border-color: #9a8500; }
+
 /* --- El cuerpo va sobre el crema -------------------------------------
    El aviso de términos venía en gris y enlaces amarillos, pensados para
    el negro: sobre el crema se quedaban en 2.6:1 y 1.5:1. */
@@ -217,3 +226,5 @@
   .sect-light .ck-terms a { color: #0b0b0b; font-weight: 700; text-decoration: underline; }
   .sect-light .ck-terms a:hover { color: #8a7a00; }
 }
+
+.ck-pickup-payment{grid-template-columns:1fr}

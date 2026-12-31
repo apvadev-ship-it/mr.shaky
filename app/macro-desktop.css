@@ -154,7 +154,7 @@
   .md-kcal > span { font-size: 13px; color: #c9c9c9; }
   .md-kcal strong { font-size: 46px; font-weight: 800; letter-spacing: -2px; line-height: 1; color: #ffe500; }
   .md-kcal small { font-size: 13px; color: #c9c9c9; }
-  .md-tag {
+  .md-kcal > .md-tag {
     margin-top: 10px; padding: 7px 16px; border-radius: 100px;
     background: #ffe500; color: #0b0b0b; font-size: 12px; font-weight: 800;
   }

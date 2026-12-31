@@ -43,7 +43,7 @@
   .oc-select {
     display: flex; align-items: center; gap: 9px;
     padding: 11px 14px; border-radius: 11px;
-    background: #0b0b0b; border: 1px solid #333; color: #9a9a9a;
+    background: #0b0b0b; border: 1px solid #333; color: #f7f7f4;
   }
   .oc-select:focus-within { border-color: #ffe500; }
   .oc-select select,

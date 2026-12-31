@@ -22,6 +22,8 @@ export default async function WompiReturnPage({
       <h1>Procesando tu pedido</h1>
       <p>{message}</p>
       {order && <p className="fineprint">Número de pedido: {order}</p>}
+      {order && <p>En Mis pedidos podrás seguir su estado y activar los avisos en tu celular.</p>}
+      {order && <Link className="btn" href="/pedido">Ver seguimiento del pedido</Link>}
       <Link className="btn" href="/">
         Volver al inicio
       </Link>

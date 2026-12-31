@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { ArrowUpRight, ArrowRight, Bike, Clock, ShieldCheck, ShoppingBag, Search, Menu, Home, Store, Utensils, ClipboardList, Headphones, Minus, Plus, Trash2, Crown, Tag, X } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Bike, Clock, ShieldCheck, ShoppingBag, Search, Menu, Home, Store, Utensils, ClipboardList, Headphones, Minus, Plus, Trash2, Crown, Tag, X, CircleCheck, CircleX, Info, TriangleAlert, LoaderCircle } from 'lucide-react';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Toaster } from 'sonner';
 import { products, money } from '@/lib/demo-data';
@@ -18,6 +18,23 @@ const NAV_LINKS: [string, string][] = [
   ['Calculadora', '/calculadoras'],
   ['Comunidad', '/comunidad'],
 ];
+
+function ToastAppIcon({ state }: { state: 'success' | 'error' | 'info' | 'warning' | 'loading' }) {
+  const StatusIcon = {
+    success: CircleCheck,
+    error: CircleX,
+    info: Info,
+    warning: TriangleAlert,
+    loading: LoaderCircle,
+  }[state];
+
+  return (
+    <span className={`shaky-toast-app-icon shaky-toast-app-icon--${state}`} aria-hidden="true">
+      <span className="shaky-toast-app-icon__mascot" />
+      <span className="shaky-toast-state-icon"><StatusIcon size={13} strokeWidth={2.5} /></span>
+    </span>
+  );
+}
 
 export function ShakyChrome() {
   const isMobile = useIsMobile();
@@ -62,20 +79,30 @@ export function ShakyChrome() {
     <>
       <Toaster
         position="top-center"
-        offset={{ top: '88px' }}
+        offset={{ top: '112px' }}
         // En pantallas estrechas sonner usa su propio desplazamiento, y por
         // defecto deja el aviso debajo de la barra superior, que es fija.
-        mobileOffset={{ top: '88px', left: '12px', right: '12px' }}
+        mobileOffset={{ top: 'calc(88px + env(safe-area-inset-top))', left: '12px', right: '12px' }}
         gap={10}
+        closeButton
+        icons={{
+          success: <ToastAppIcon state="success" />,
+          error: <ToastAppIcon state="error" />,
+          info: <ToastAppIcon state="info" />,
+          warning: <ToastAppIcon state="warning" />,
+          loading: <ToastAppIcon state="loading" />,
+        }}
+        visibleToasts={2}
+        containerAriaLabel="Avisos de Mr. Shaky"
         duration={3200}
-        toastOptions={{ className: 'shaky-toast' }}
+        toastOptions={{ className: 'shaky-toast', closeButtonAriaLabel: 'Cerrar aviso' }}
         style={{
           // Sonner inyecta su hoja en runtime, despues de la nuestra: estas
           // son las variables que lee, y asi no hace falta pelear la cascada.
-          '--normal-bg': 'rgba(16, 16, 16, .94)',
-          '--normal-text': '#fff',
-          '--normal-border': 'rgba(255, 255, 255, .14)',
-          '--border-radius': '16px',
+          '--normal-bg': 'rgba(255, 255, 255, .96)',
+          '--normal-text': '#111',
+          '--normal-border': 'rgba(20, 20, 20, .08)',
+          '--border-radius': '20px',
         } as React.CSSProperties}
       />
       <Link className="skip" href="/menu">Ir al menú</Link>

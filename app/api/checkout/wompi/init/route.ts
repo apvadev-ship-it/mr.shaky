@@ -4,6 +4,9 @@ import { products, branches } from "@/lib/demo-data";
 import { getCouponPercent, applyDiscount } from "@/lib/coupons";
 import { toWompiCentavos } from "@/lib/payments/wompi";
 import crypto from "node:crypto";
+import { normalizeEmail } from "@/lib/shaky-email";
+import { getUnavailableProductIds } from "@/lib/product-availability";
+import { hasPickupNotice } from "@/lib/pickup-time";
 
 interface InitInput {
   branch: string;
@@ -11,6 +14,7 @@ interface InitInput {
   pickupTime: string;
   customerName: string;
   customerPhone: string;
+  customerEmail?: string;
   cart: Record<string, number>;
   couponCode?: string;
 }
@@ -26,10 +30,12 @@ export async function POST(request: Request) {
   const branch = branches.find((b) => b.id === input.branch);
   const customerName = input.customerName?.trim();
   const customerPhone = input.customerPhone?.trim();
+  const customerEmail = normalizeEmail(input.customerEmail);
+  if (input.customerEmail && !customerEmail) return NextResponse.json({ error: "invalid_email" }, { status: 400 });
   if (!branch || !input.pickupDate || !input.pickupTime || !customerName || !customerPhone) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
-  if (new Date(`${input.pickupDate}T${input.pickupTime}`).getTime() < Date.now() + 30 * 60000) {
+  if (!hasPickupNotice(input.pickupDate, input.pickupTime)) {
     return NextResponse.json({ error: "pickup_time_too_soon" }, { status: 400 });
   }
 
@@ -45,6 +51,11 @@ export async function POST(request: Request) {
   if (!items.length) {
     return NextResponse.json({ error: "empty_cart" }, { status: 400 });
   }
+
+  const availability = await getUnavailableProductIds();
+  if (!availability.ids) return NextResponse.json({ error: "availability_unavailable" }, { status: 503 });
+  const unavailable = items.filter((item) => availability.ids!.includes(item.id));
+  if (unavailable.length) return NextResponse.json({ error: "products_sold_out", products: unavailable.map(({ id, name }) => ({ id, name })) }, { status: 409 });
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   // Rule: never trust a discount computed on the client — recompute from the fixed coupon table.
@@ -77,6 +88,7 @@ export async function POST(request: Request) {
       pickup_time: input.pickupTime,
       customer_name: customerName,
       customer_phone: customerPhone,
+      customer_email: customerEmail,
       items: items.map(({ id, name, qty }) => ({ id, name, qty })),
       subtotal,
       coupon_code: couponCode,
@@ -96,6 +108,14 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     orderId,
+    branch: branch.name,
+    pickupDate: input.pickupDate,
+    pickupTime: input.pickupTime,
+    subtotal,
+    discount,
+    couponCode,
+    total,
+    items: items.map(({ name, qty }) => ({ name, qty })),
     reference,
     amountInCents,
     currency: "COP",

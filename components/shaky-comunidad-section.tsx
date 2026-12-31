@@ -1,5 +1,5 @@
 "use client";
-import { ArrowUpRight, ArrowRight, Headphones } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Headphones, Star, MessageSquare } from 'lucide-react';
 import { spotifyPlaylistId } from '@/lib/demo-data';
 import { Review } from '@/components/shaky-dialogs';
 import { useShaky } from '@/components/shaky-store';
@@ -32,13 +32,14 @@ export function ComunidadSection() {
             </div>
           )}
         </div>
-        <div>
+        <div className="shaky-reviews-panel">
           <div className="section-head">
-            <div><h2>LA FAMILIA SHAKY</h2><p>{avgRating} / 5</p></div>
+            <div><span className="reviews-eyebrow">EXPERIENCIAS QUE SUMAN</span><h2>LA FAMILIA SHAKY</h2></div>
             <button className="review-link" onClick={() => setReviewOpen(true)}>Ver todas <ArrowUpRight size={16} /></button>
           </div>
-          <div className="review-grid">{reviews.slice(-2).map(r => <Review key={r.id} r={r} />)}</div>
-          <button className="text-button" onClick={() => setReviewOpen(true)}>Deja tu opinión <ArrowRight size={17} /></button>
+          <div className="reviews-summary"><strong>{reviews.length ? avgRating : '—'}<small>/ 5</small></strong><div><div className="review-stars" aria-label="Promedio de las opiniones mostradas">{[1,2,3,4,5].map(n => <Star key={n} size={15} fill={n <= Math.round(Number(avgRating)) ? 'currentColor' : 'none'} aria-hidden="true" />)}</div><p>{reviews.length} opiniones · incluye ejemplos de la demo</p></div></div>
+          <div className="review-grid">{reviews.slice(-2).reverse().map(r => <Review key={r.id} r={r} />)}</div>
+          <button className="text-button reviews-write" onClick={() => setReviewOpen(true)}><MessageSquare size={17} /> Cuéntanos tu experiencia <ArrowRight size={17} /></button>
         </div>
       </div>
     </section>

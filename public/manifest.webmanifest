@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "Mr. Shaky Nutribar",
+  "short_name": "Mr. Shaky",
+  "description": "Consulta tu pedido y recibe sus actualizaciones.",
+  "start_url": "/pedido",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0b0b",
+  "theme_color": "#0b0b0b",
+  "icons": [
+    { "src": "/logo.png", "sizes": "809x809", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -51,5 +51,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     total: order.total,
     paymentMethod: order.payment_method,
     status: order.status,
-  });
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }

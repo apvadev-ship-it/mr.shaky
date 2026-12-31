@@ -18,6 +18,8 @@ export interface OrderRow {
   pickup_time: string;
   customer_name: string;
   customer_phone: string;
+  customer_email: string | null;
+  confirmation_sent_at: string | null;
   items: OrderItem[];
   subtotal: number;
   coupon_code: string | null;

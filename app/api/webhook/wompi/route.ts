@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
+import { sendOrderConfirmation } from "@/lib/shaky-email";
 import { getAdminDb, PG_UNIQUE_VIOLATION } from "@/lib/insforge-admin";
 import type { OrderRow } from "@/db/types";
 import { wompiFetch } from "@/lib/payments/wompi";
@@ -97,6 +98,7 @@ export async function POST(request: Request) {
   } catch (err) {
     const code = err && typeof err === "object" && "code" in err ? String((err as { code: unknown }).code) : "unknown";
     console.error("[wompi.webhook] handler error", { error_code: code });
+    await db.from("webhook_events_processed").delete().eq("event_id", eventDbId);
     return new NextResponse(null, { status: 500 });
   }
 
@@ -188,6 +190,7 @@ async function handleTransactionUpsert(db: ReturnType<typeof getAdminDb>, tx: Wo
   if (updateError) {
     throw Object.assign(new Error("order update failed"), { code: updateError.code });
   }
+  if (tx.status === "APPROVED") await sendOrderConfirmation(existing.id);
 }
 
 function mapWompiStatus(wompiStatus: string): string {

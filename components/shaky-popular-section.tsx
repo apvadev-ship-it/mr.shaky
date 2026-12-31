@@ -1,63 +1,48 @@
 "use client";
-import { useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { ArrowUpRight, ArrowRight } from 'lucide-react';
-import { products } from '@/lib/demo-data';
+import { useRef, useState } from 'react';
+import { ArrowUpRight, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { products, money } from '@/lib/demo-data';
 import { useShaky } from '@/components/shaky-store';
 
 export function PopularSection() {
-  const router = useRouter();
-  const { setCompareOpen } = useShaky();
+  const { setCompareOpen, setProductId } = useShaky();
   const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    el.style.transition = 'transform .6s cubic-bezier(.4,0,.2,1)';
-    let index = 0;
-    const goTo = (i: number) => {
-      const kids = Array.from(el.children) as HTMLElement[];
-      if (!kids.length) return;
-      const cardWidth = kids[0].getBoundingClientRect().width;
-      const gap = parseFloat(getComputedStyle(el).columnGap || '0') || 0;
-      index = i;
-      el.style.transform = `translateX(${-(index * (cardWidth + gap))}px)`;
-    };
-    const id = setInterval(() => {
-      const count = el.children.length;
-      if (!count) return;
-      const max = el.scrollWidth - el.clientWidth;
-      if (max <= 1) return; // nothing to scroll (desktop grid)
-      goTo((index + 1) % count);
-    }, 3200);
-    return () => { clearInterval(id); el.style.transform = ''; el.style.transition = '' };
-  }, []);
+  const [slide,setSlide]=useState(0);
+  const showSlide=(index:number)=>{
+    const el=trackRef.current;
+    if(!el)return;
+    const card=el.children[index] as HTMLElement;
+    el.scrollTo({left:card.offsetLeft-(el.children[0] as HTMLElement).offsetLeft,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
 
   return (
     <section className="popular light">
       <div className="wrap popular-grid">
-        <div className="popular-track" ref={trackRef}>
+        <div className="popular-track" ref={trackRef} onScroll={e=>{const el=e.currentTarget;setSlide(Math.min(2,Math.round(el.scrollLeft/(el.clientWidth+12))))}}>
           <div className="compare-teaser">
             <span className="eyebrow">ELIGE CON TODO CLARO</span>
             <h3>COMPARA<br />TUS FAVORITOS</h3>
             <p>Hasta 3 productos, lado a lado.</p>
-            <div className="mini-images">{products.slice(0, 3).map(p => <span className={`food-sprite food-${p.id}`} role="img" aria-label={p.name} key={p.id} />)}</div>
+            <div className="mini-images">{products.slice(0, 3).map(p => <img src={p.image} alt={p.name} key={p.id} loading="lazy" />)}</div>
             <button className="btn" onClick={() => setCompareOpen(true)}>Comparar ahora <ArrowRight size={17} /></button>
           </div>
           {[products[0], products[3]].map((p, i) => (
-            <div className={`popular-item popular-${p.id}`} key={p.id}>
-              <div>
-                <span className="eyebrow">{i ? 'EL SHAKE MÁS PEDIDO' : 'EL FAVORITO DEL MENÚ'}</span>
-                <h3>{i ? 'BEBIDA MÁS' : 'PRODUCTO MÁS'}<br />POPULAR</h3>
+            <div className={`popular-item popular-${p.id} popular-feature`} key={p.id}>
+              <button className="popular-feature-photo" onClick={()=>setProductId(p.id)} aria-label={`Ver ${p.name}`}><img src={p.image} alt={p.name} loading="lazy"/><span>{i?'BEBIDA MÁS POPULAR':'COMIDA MÁS POPULAR'}</span></button>
+              <div className="popular-feature-copy">
+                <span className="popular-feature-kicker">{i ? 'TU PAUSA SABE MEJOR' : 'EL FAVORITO DE LA CASA'}</span>
                 <h4>{p.name}</h4>
                 <div className="rating">★★★★★ <span>{p.rating} ({p.reviews})</span></div>
-                <p>{i ? 'Tu dosis deliciosa de proteína.' : 'El favorito de la familia Shaky.'}</p>
-                <button className="btn dark" onClick={() => router.push(`/menu/${p.id}`)}>Ver detalle <ArrowUpRight size={17} /></button>
+                <p>{p.description}</p>
+                <div className="popular-feature-bottom"><strong>{money(p.price)}</strong><button className="popular-feature-detail" onClick={() => setProductId(p.id)} aria-label={`Ver detalle de ${p.name}`}><ArrowUpRight size={21}/></button></div>
               </div>
-              <span className={`popular-photo food-sprite food-${p.id}`} role="img" aria-label={p.name} />
             </div>
           ))}
+        </div>
+        <div className="popular-controls" aria-label="Tarjetas destacadas">
+          <button type="button" aria-label="Tarjeta anterior" disabled={slide===0} onClick={()=>showSlide(slide-1)}><ChevronLeft size={19}/></button>
+          <div>{['Comparar favoritos','Comida popular','Bebida popular'].map((label,i)=><button key={label} type="button" aria-label={`Mostrar ${label}`} aria-pressed={slide===i} className={slide===i?'active':''} onClick={()=>showSlide(i)}/>)}</div>
+          <button type="button" aria-label="Tarjeta siguiente" disabled={slide===2} onClick={()=>showSlide(slide+1)}><ChevronRight size={19}/></button>
         </div>
       </div>
     </section>

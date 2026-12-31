@@ -1,0 +1,7 @@
+
+.pd-gallery {display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pd-gallery button {padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#171717;cursor:pointer}
+.pd-gallery button.selected {border-color:#ffe500}
+.pd-gallery button img {aspect-ratio:1;border-radius:9px;width:100%;object-fit:cover}
+.pd-shot:has(.pd-gallery) .pd-badge {bottom:calc(25% + 14px)}
+@media(max-width:700px){.pd-gallery button img{aspect-ratio:1;border-radius:9px}.pd-shot:has(.pd-gallery) .pd-badge{bottom:calc(25% + 10px);font-size:10px}}

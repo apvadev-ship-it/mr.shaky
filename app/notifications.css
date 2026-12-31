@@ -1,0 +1,139 @@
+/* Calm, iOS-inspired banners with the Mr. Shaky mark and a clear status glyph. */
+[data-sonner-toaster] {
+  --width: 392px;
+  z-index: 120;
+  font-family: 'Poppins', Arial, sans-serif;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast {
+  box-sizing: border-box;
+  width: min(392px, calc(100vw - 24px));
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 42px 12px 13px;
+  border: 1px solid rgba(20, 20, 20, .08);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .96);
+  color: #111;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .18), 0 2px 7px rgba(0, 0, 0, .07), inset 0 1px 0 rgba(255, 255, 255, .9);
+  -webkit-backdrop-filter: saturate(1.6) blur(22px);
+  backdrop-filter: saturate(1.6) blur(22px);
+  transition: transform .36s cubic-bezier(.2, .9, .25, 1.15), opacity .22s ease, height .25s ease, box-shadow .25s ease;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast:hover {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .08);
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-icon] {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border-radius: 15px;
+  background: #ffe500;
+  color: #111;
+}
+
+.shaky-toast-app-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.shaky-toast-app-icon__mascot {
+  width: 30px;
+  height: 34px;
+  background: url('/mascot.png') center / contain no-repeat;
+}
+
+.shaky-toast-state-icon {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #21834b;
+  color: #fff;
+}
+
+.shaky-toast-app-icon--error .shaky-toast-state-icon { background: #c93d36; }
+.shaky-toast-app-icon--info .shaky-toast-state-icon { background: #3769c5; }
+.shaky-toast-app-icon--warning .shaky-toast-state-icon { background: #ba7d00; }
+.shaky-toast-app-icon--loading .shaky-toast-state-icon { background: #30343b; }
+.shaky-toast-app-icon--loading .shaky-toast-state-icon svg { animation: shaky-toast-spin .9s linear infinite; }
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-content] {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-title] {
+  color: #171717;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.15px;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-description] {
+  overflow: hidden;
+  color: #626262;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-close-button] {
+  top: 50%;
+  right: 10px;
+  left: auto;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 50%;
+  background: #eff0f2;
+  color: #62666d;
+  box-shadow: none;
+}
+
+[data-sonner-toast][data-styled="true"].shaky-toast [data-close-button]:hover {
+  background: #e4e6e9;
+  color: #24262a;
+}
+
+@keyframes shaky-toast-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 700px) {
+  [data-sonner-toaster][data-sonner-toaster][data-sonner-toaster] { width: auto; }
+  [data-sonner-toast][data-styled="true"].shaky-toast {
+    width: calc(100vw - 24px);
+    min-height: 66px;
+    padding: 10px 39px 10px 11px;
+    border-radius: 18px;
+    gap: 11px;
+  }
+  [data-sonner-toast][data-styled="true"].shaky-toast [data-title] { font-size: 13px; }
+  [data-sonner-toast][data-styled="true"].shaky-toast [data-description] { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast][data-styled="true"].shaky-toast { transition: opacity .12s ease; }
+  .shaky-toast-app-icon--loading .shaky-toast-state-icon svg { animation: none; }
+}

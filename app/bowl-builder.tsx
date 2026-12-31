@@ -24,10 +24,11 @@ const options=(names:string[],prefix:string,value:number,set:(n:number)=>void)=>
 
 const choices=[{name:proteins[protein],image:`protein-${protein}`},...[...selected].sort((a,b)=>a-b).map(i=>({name:sides[i],image:`side-${i}`})),{name:sauces[sauce],image:`sauce-${sauce}`}];
 // Cada paso se valida antes de dejar avanzar.
-const canContinue=step===1?selected.length===3:true;
+const canContinue=step===1?selected.length>=1&&selected.length<=3:true;
 
 return <><BowlDesktop onAdd={onAdd} go={go}/><main className="bowl-page">
   <section className="bowl-hero shell">
+    <button type="button" className="bowl-mobile-back" onClick={()=>go('menu')}><ArrowLeft size={18}/> Volver</button>
     <span className="drip" aria-hidden="true"/>
     <div className="bowl-hero-copy"><h1>ARMA<br/><em>TU BOWL</em></h1></div>
   </section>
@@ -50,7 +51,7 @@ return <><BowlDesktop onAdd={onAdd} go={go}/><main className="bowl-page">
     </section>}
 
     {step===1&&<section className="bowl-section">
-      <div className="bowl-section-heading"><span>2</span><h2>Elige 3 acompañantes</h2><small aria-live="polite">{selected.length} de 3 seleccionados</small></div>
+      <div className="bowl-section-heading"><span>2</span><h2>Elige hasta 3 acompañantes</h2><small aria-live="polite">{selected.length} de máximo 3</small></div>
       <div className="ingredient-grid sides-grid" role="group" aria-label="Acompañantes">
         {sides.map((name,i)=>
           <label key={name} className={'ingredient '+(selected.includes(i)?'chosen':'')+(selected.length===3&&!selected.includes(i)?' selection-full':'')}>
@@ -73,7 +74,7 @@ return <><BowlDesktop onAdd={onAdd} go={go}/><main className="bowl-page">
         <div className="bowl-selection">{choices.map(c=><div key={c.image}><img src={asset('bowl-'+c.image)} alt=""/><span>{c.name}</span></div>)}</div>
       </div>
       <div className="bowl-total">Precio final<strong>{money(24900)}</strong></div>
-      <button disabled={selected.length!==3} className="yellow full" onClick={()=>{onAdd({protein,sides:[...selected].sort(),sauce});setAdded(true)}}>
+      <button disabled={selected.length<1||selected.length>3} className="yellow full" onClick={()=>{onAdd({protein,sides:[...selected].sort(),sauce});setAdded(true)}}>
         <ShoppingCart/>Agregar al pedido <ArrowRight/>
       </button>
       {added&&<button className="outline full" onClick={()=>go('pedido')}>Planificar mi pedido <ArrowRight/></button>}

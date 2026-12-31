@@ -514,3 +514,6 @@
   .home-legacy .cm-share-art { justify-self: center; }
   .home-legacy .cm-crown-a, .home-legacy .cm-crown-b { display: none; }
 }
+
+.home-legacy .melt-hero,.home-legacy .melt-community,.home-legacy .popular:after,.home-legacy .community:after{background-size:490px 100%;animation:none}@media(max-width:700px){.home-legacy .melt-community{background-size:390px 100%}}
+

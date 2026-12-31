@@ -878,9 +878,77 @@ button[disabled] { opacity: .45; cursor: not-allowed; }
 }
 
 @media (max-width: 700px) {
-  /* En celular la barra ya va justa: solo la gota. */
+  /* Logo completo centrado; el carrito conserva su zona independiente. */
+  :root:not(.home-legacy) .header .header-logo,
+  :root.home-legacy .header .header-logo {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    gap: 8px; max-width: calc(100% - 112px);
+  }
   :root:not(.home-legacy) .header .header-logo span,
-  :root.home-legacy .header .header-logo span { display: none; }
+  :root.home-legacy .header .header-logo span { display: flex; }
   :root:not(.home-legacy) .header .header-logo img,
   :root.home-legacy .header .header-logo img { width: 38px; height: 38px; }
+  :root:not(.home-legacy) .header .header-actions,
+  :root.home-legacy .header .header-actions {
+    position: absolute; right: 16px; margin: 0; gap: 0;
+  }
+  :root:not(.home-legacy) .header .header-actions > button:first-child,
+  :root.home-legacy .header .header-actions > button:first-child {
+    width: 44px; height: 44px; justify-content: center;
+  }
 }
+
+/* Reseñas: identidad, puntuación y comentario en una tarjeta legible. */
+:root .shaky-reviews-panel .section-head{align-items:center;gap:16px;margin-bottom:18px}
+:root .reviews-eyebrow{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#66634e;margin-bottom:8px}
+:root .shaky-reviews-panel h2{font-size:clamp(25px,2.6vw,34px);line-height:1.12}
+:root .reviews-summary{display:flex;align-items:center;gap:18px;margin-bottom:18px;padding:16px 20px;background:#eeeede;border:1px solid #e0e0ce;border-radius:16px;color:#181818}
+:root .reviews-summary>strong{font-size:38px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+:root .reviews-summary>strong small{font-size:14px;font-weight:500;color:#59594f;letter-spacing:0;margin-left:5px}
+:root .reviews-summary p{font-size:11px;line-height:1.5;color:#56564c;margin-top:5px}
+:root .review.shaky-review-card{background:#fff;border:1px solid #e4e4dc;border-radius:18px;padding:20px;box-shadow:0 3px 12px #11111104;min-width:0;color:#202020;text-align:left}
+:root .review-author{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+:root .review-author>div{min-width:0;flex:1}
+:root .review-author strong{display:block;font-size:13px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+:root .review-author small{display:block;font-size:10px;line-height:1.5;color:#73736b;margin-top:2px}
+:root .review-avatar{width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f3f1df;color:#57512e;font-size:12px;font-weight:700}
+:root .review-comment-icon{color:#b4b4a6;flex-shrink:0}
+:root .review-stars{display:flex;align-items:center;gap:3px;color:#a78100}
+:root .review-stars svg:not(.filled){color:#c7c7ba}
+:root .reviews-summary .review-stars svg{color:#a78100}
+:root .review-stars span{font-size:11px;color:#65655b;margin-left:6px;font-weight:600}
+:root .shaky-review-card blockquote{margin:12px 0 0;font-size:13px;line-height:1.75;color:#44443c;overflow-wrap:anywhere}
+:root .reviews-write{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;margin-top:16px;color:#29291e}
+:root .review-dialog{background:#f8f8ef!important;color:#202020!important;border-radius:24px}
+:root .review-dialog .all-reviews{display:grid;gap:12px;max-height:270px;overflow-y:auto;padding:2px 4px 2px 0}
+:root .review-dialog .review-form{padding:22px;background:#fff;border:1px solid #e4e4dc;border-radius:18px;gap:14px;margin-top:20px}
+:root .review-dialog .review-form h3{font-size:19px;color:#171717}
+:root .review-dialog .review-form .field>span{color:#444;font-size:12px}
+:root .review-dialog .review-form input,:root .review-dialog .review-form textarea{background:#fafaf5;color:#202020;border:1px solid #dcdcd2;border-radius:10px;padding:12px;max-width:100%}
+:root .review-dialog .review-form textarea{min-height:100px;resize:vertical}
+@media(max-width:700px){
+:root .shaky-reviews-panel .review-grid{display:grid;grid-template-columns:1fr;gap:12px;overflow:visible}
+:root .shaky-reviews-panel .review-grid .review{display:block;width:auto;min-width:0}
+:root .review.shaky-review-card{padding:16px;border-radius:16px}
+:root .reviews-summary{padding:14px 16px;margin-bottom:12px}
+:root .review-dialog .review-form{padding:16px}
+}
+
+:root .review-dialog[role="dialog"]{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;z-index:110;padding:24px}
+:root .review-dialog [data-slot="dialog-description"]{color:#64645a;font-size:12px;line-height:1.65}
+@media(max-width:700px){:root .review-dialog[role="dialog"]{padding:20px;max-height:calc(100dvh - 28px)}:root .review-dialog [data-slot="dialog-title"]{font-size:23px;line-height:1.15;padding-right:20px}}
+
+:root .review-author small{color:#626258}
+
+
+:root:not(.home-legacy) .macro-page .number-field input{color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b;opacity:1}:root:not(.home-legacy) .macro-page .number-field input::placeholder{color:#555}:root:not(.home-legacy) .macro-page .number-field .number-controls{background:#fff}
+
+
+:root .review-author small{color:#626258}
+
+
+:root:not(.home-legacy) .menu-light .macro-banner{background-image:linear-gradient(90deg,#0b0b0b 35%,rgba(0,0,0,.48)),url('/assets/pollo.webp')}:root:not(.home-legacy) .menu-light .macro-banner h2{color:#ffe500}:root:not(.home-legacy) .menu-light .macro-banner p{color:#fff}
+
+
+:root:not(.home-legacy) .menu-light .macro-banner{background-image:linear-gradient(90deg,#0b0b0b 35%,rgba(0,0,0,.48)),url('/assets/pollo.webp')!important}:root:not(.home-legacy) .menu-light .macro-banner p{color:#fff!important}
+

@@ -10,7 +10,7 @@ type Step = { n: number; title: string; need: string; names: string[]; prefix: '
 
 const STEPS: Step[] = [
   { n: 1, title: 'Elige tu proteína', need: '(1)', names: proteins, prefix: 'protein' },
-  { n: 2, title: 'Elige tus acompañantes', need: '(3)', names: sides, prefix: 'side' },
+  { n: 2, title: 'Elige hasta 3 acompañantes', need: '', names: sides, prefix: 'side' },
   { n: 3, title: 'Elige tu vinagreta', need: '(1)', names: sauces, prefix: 'sauce' },
 ];
 
@@ -42,7 +42,7 @@ export function BowlDesktop({ onAdd, go }: { onAdd: (b: BowlConfig) => void; go:
           <div>
             <button type="button" className="sect-back" onClick={() => go('menu')}><ArrowLeft size={20} aria-hidden="true" />Volver</button>
             <h1 className="sect-title">Arma tu <em>Bowl</em></h1>
-            <p className="sect-lead">Crea un bowl a tu medida. Elige una proteína, tres acompañantes y una vinagreta.</p>
+            <p className="sect-lead">Crea un bowl a tu medida. Elige una proteína, de uno a tres acompañantes y una vinagreta.</p>
           </div>
           <span className="bd-sticker">Solo por<strong>{money(BOWL_PRICE)}</strong></span>
         </div>
@@ -60,7 +60,7 @@ export function BowlDesktop({ onAdd, go }: { onAdd: (b: BowlConfig) => void; go:
                 <span className="bd-required">Obligatorio</span>
                 {step.prefix === 'side' && (
                   <span className="bd-counter">
-                    Selecciona {picked.length} de 3
+                    {picked.length} de máximo 3
                     <span className="bd-dots" aria-hidden="true">
                       {[0, 1, 2].map(i => <i key={i} className={i < picked.length ? 'on' : ''} />)}
                     </span>
@@ -117,7 +117,7 @@ export function BowlDesktop({ onAdd, go }: { onAdd: (b: BowlConfig) => void; go:
             {picked.length === 0 ? (
               <li>
                 <span className="bd-empty-thumb" aria-hidden="true" />
-                <div><span>Acompañante</span><strong>Elige tres</strong></div>
+                <div><span>Acompañantes</span><strong>Elige de 1 a 3</strong></div>
                 <button type="button" onClick={() => focusStep(2)}>Elegir <Pencil size={15} aria-hidden="true" /></button>
               </li>
             ) : [...picked].sort((a, b) => a - b).map(i => (
@@ -160,12 +160,12 @@ export function BowlDesktop({ onAdd, go }: { onAdd: (b: BowlConfig) => void; go:
           <button
             type="button"
             className="bd-submit"
-            disabled={!full}
+            disabled={picked.length<1}
             onClick={() => { for (let i = 0; i < qty; i++) onAdd({ protein, sides: [...picked].sort((a, b) => a - b), sauce }); go('pedido') }}
           >
             <ShoppingBag size={20} aria-hidden="true" />Agregar al pedido <ArrowRight size={20} aria-hidden="true" />
           </button>
-          {!full && <p className="bd-submit-hint">Elige {3 - picked.length} acompañante{3 - picked.length === 1 ? '' : 's'} más para continuar.</p>}
+          {picked.length<1 && <p className="bd-submit-hint">Elige al menos un acompañante para continuar.</p>}
         </aside>
         </div>
       </div>

@@ -3,18 +3,22 @@ import {useState} from 'react';
 import {Plus,Minus,Crown,Heart,Scale,ArrowLeftRight} from 'lucide-react';
 import {money,Product} from './data';
 import {MacroRings} from '@/components/shaky-macro-rings';
+import {useProductAvailability} from '@/components/product-availability';
 export function Quantity({value,onMinus,onPlus,name}:{value:number;onMinus:()=>void;onPlus:()=>void;name:string}){return <div className="quantity"><button aria-label={`Reducir ${name}`} onClick={onMinus}><Minus size={15}/></button><span>{value}</span><button aria-label={`Aumentar ${name}`} onClick={onPlus} disabled={value>=99}><Plus size={15}/></button></div>}
 export function Macros({p}:{p:Product}){return <div className="macros"><span><b>{p.protein}g</b>Prot.</span><span><b>{p.carbs}g</b>Carbs</span><span><b>{p.fat}g</b>Grasas</span></div>}
 export function ProductCard({p,favorite,compared,onFavorite,onCompare,onAdd,onDetail}:{p:Product;favorite:boolean;compared:boolean;onFavorite:()=>void;onCompare:()=>void;onAdd:()=>void;onDetail:()=>void}){
 const [flipped,setFlipped]=useState(false);
-return <article className="product flip-card">
+const {soldOutIds}=useProductAvailability();
+const soldOut=soldOutIds.has(p.id);
+return <article className={'product flip-card'+(soldOut?' sold-out':'')}>
 <button className={'flip-btn '+(flipped?'chosen':'')} aria-label={(flipped?'Ver ':'Ver la ficha técnica de ')+p.name} aria-pressed={flipped} onClick={()=>setFlipped(!flipped)}><ArrowLeftRight size={17}/></button>
 <div className={'flip-inner'+(flipped?' flipped':'')}>
   <div className="flip-face flip-front">
     <div className="product-picture">
       <button className="photo-button" onClick={onDetail} aria-label={`Ver ${p.name}`}><img src={p.image} alt={p.name}/></button>
+      {soldOut&&<span className="stock-badge">AGOTADO</span>}
       <button className={'favorite '+(favorite?'saved':'')} onClick={onFavorite} aria-label={`Favorito ${p.name}`} aria-pressed={favorite}><Heart size={22} fill={favorite?'currentColor':'none'}/></button>
-      <button className="add" onClick={onAdd} aria-label={`Agregar ${p.name}`}><Plus size={22}/></button>
+      <button className="add" onClick={onAdd} disabled={soldOut} aria-label={soldOut?`${p.name} agotado`:`Agregar ${p.name}`}><Plus size={22}/></button>
     </div>
     <div className="product-body">
       <button className="product-name" onClick={onDetail}>{p.name}</button>

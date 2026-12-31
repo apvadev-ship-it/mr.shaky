@@ -25,11 +25,11 @@ const BANNERS: {
   {
     id: 'plato',
     icon: Dumbbell,
-    title: 'Encuentra',
-    accent: 'TU PLATO',
+    title: 'QUIZ',
+    accent: '',
     copy: 'Cuéntanos qué entrenaste hoy y te recomendamos uno.',
-    cta: 'Buscar mi plato',
-    href: '/calculadoras#quiz',
+    cta: 'Hacer el quiz',
+    href: '/quiz',
     image: '/assets/feature-plato.webp',
   },
   {
@@ -53,7 +53,7 @@ export function FeatureBanners() {
           <div className="feature-banner-body">
             <span className="feature-banner-icon"><Icon size={30} /></span>
             <div>
-              <h3>{title}<br /><em>{accent}</em></h3>
+              <h3>{title}{accent&&<><br /><em>{accent}</em></>}</h3>
               <p>{copy}</p>
               <span className="feature-banner-cta">{cta} <ArrowRight size={18} /></span>
             </div>

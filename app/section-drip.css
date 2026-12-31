@@ -132,3 +132,41 @@
   .bowl-light::before { height: 88px; background-size: 390px 100%; }
   .bowl-light > .shell { padding-top: 82px; }
 }
+
+@media(max-width:700px){:root:not(.home-legacy) .macro-light .macro-flow .macro-section{background:#fff!important;color:#0b0b0b;border-color:#e2e2da}:root:not(.home-legacy) .macro-light .macro-flow .macro-section p,:root:not(.home-legacy) .macro-light .macro-flow .macro-section small,:root:not(.home-legacy) .macro-light .macro-flow .macro-section .calculator-note,:root:not(.home-legacy) .macro-light .macro-flow .macro-section .number-heading p{color:#505047}:root:not(.home-legacy) .macro-light .macro-flow .number-field{background:#fff;color:#0b0b0b}:root:not(.home-legacy) .macro-light .macro-flow .number-field input{color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b}:root:not(.home-legacy) .macro-light .macro-flow .number-controls{background:#fff;border-color:#c6c6bd}:root:not(.home-legacy) .macro-light .macro-flow .number-controls button{color:#0b0b0b}}
+
+
+@media(max-width:700px){:root:not(.home-legacy) .md{display:block;background:#0b0b0b}:root:not(.home-legacy) .md ~ .macro-page{display:none}:root:not(.home-legacy) .md .sect-light{background:#f7f7f4;color:#0b0b0b}:root:not(.home-legacy) .md .md-step,:root:not(.home-legacy) .md .md-results,:root:not(.home-legacy) .md .md-recommendations{background:#fff!important;color:#0b0b0b;border-color:#deded5}:root:not(.home-legacy) .md .md-step p,:root:not(.home-legacy) .md .md-step small,:root:not(.home-legacy) .md .md-results p{color:#4d4d45}:root:not(.home-legacy) .md .md-input{background:#f7f7f4;border-color:#c7c7bd}:root:not(.home-legacy) .md .md-input input{color:#0b0b0b!important;-webkit-text-fill-color:#0b0b0b;opacity:1}:root:not(.home-legacy) .md .md-input i{color:#4d4d45}:root:not(.home-legacy) .md .md-input svg{color:#555}:root:not(.home-legacy) .md .md-card,:root:not(.home-legacy) .md .md-pace select{background:#f7f7f4;color:#0b0b0b;border-color:#c7c7bd}:root:not(.home-legacy) .md .md-card>span{color:#4d4d45}:root:not(.home-legacy) .md .md-card strong{color:#0b0b0b}:root:not(.home-legacy) .md .md-period button{color:#0b0b0b}}
+
+
+@media(max-width:1100px){.md{display:none!important}.md ~ .macro-page{display:block!important}}
+
+
+/* Full-width animated glaze between section surfaces. */
+/* El derretido queda estático para evitar animación continua de fondo. */
+.menu-drip,.community-light>.sect-drip,.macro-light>.sect-drip,.ck-light>.sect-drip,.bowl-light::before{background-size:490px 100%;animation:none}
+@media(max-width:700px){.menu-drip,.community-light>.sect-drip,.macro-light>.sect-drip,.ck-light>.sect-drip,.bowl-light::before{background-size:390px 100%}}
+@media(max-width:700px){:root:not(.home-legacy) .bowl-mobile-back{position:relative;z-index:6;display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:5px 0 10px;padding:9px 13px;border:1px solid #777;border-radius:999px;background:#151515;color:#fff;font-size:13px;font-weight:700;box-shadow:0 3px 12px #0006}:root:not(.home-legacy) .bowl-mobile-back:active{background:#2a2a2a}:root:not(.home-legacy) .bowl-hero{padding-top:92px!important}:root:not(.home-legacy) .bowl-mobile-back{margin-top:0}}
+@media(min-width:701px){.bowl-mobile-back{display:none}}
+
+/* Mobile macro steps 2 and 3: preserve readable text in controls and selection states. */
+@media (max-width: 700px) {
+  :root:not(.home-legacy) .macro-page .macro-light .personal-section,
+  :root:not(.home-legacy) .macro-page .macro-light .activity-section { background: #fff !important; color: #111 !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .number-heading h2,
+  :root:not(.home-legacy) .macro-page .macro-light .number-heading > span,
+  :root:not(.home-legacy) .macro-page .macro-light .personal-fields,
+  :root:not(.home-legacy) .macro-page .macro-light .sex-field,
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options b { color: #111 !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .number-heading p,
+  :root:not(.home-legacy) .macro-page .macro-light .calculator-note,
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options small { color: #41413b !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .number-controls button { color: #fff !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options > label { background: #fff !important; color: #111 !important; border-color: #bcbcb3 !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options > label.chosen { background: #ffe500 !important; color: #111 !important; border-color: #b29800 !important; box-shadow: 0 0 0 1px #b29800; }
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options > label.chosen b,
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options > label.chosen small { color: #111 !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options [data-slot="radio-group-item"] { border-color: #4b4b45 !important; background: #fff !important; }
+  :root:not(.home-legacy) .macro-page .macro-light .activity-options > label.chosen [data-slot="radio-group-item"] { border-color: #111 !important; }
+}
+

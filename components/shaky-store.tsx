@@ -10,7 +10,7 @@ export type PaymentMethod = 'cash' | 'online';
 export type Order = { id: string; branch: string; date: string; time: string; subtotal: number; discount: number; couponCode: string | null; total: number; items: { name: string; qty: number }[]; paymentMethod: PaymentMethod; status: string };
 export type Review = { id: string; name: string; text: string; stars: number };
 type CashOrderResponse = { orderId: string; branch: string; pickupDate: string; pickupTime: string; subtotal: number; discount: number; couponCode: string | null; total: number; items: { name: string; qty: number }[] };
-type WompiInitResponse = { orderId: string; reference: string; amountInCents: number; currency: 'COP'; integritySignature: string; publicKey: string; redirectUrl: string };
+type WompiInitResponse = { orderId: string; reference: string; amountInCents: number; currency: 'COP'; integritySignature: string; publicKey: string; redirectUrl: string; branch: string; pickupDate: string; pickupTime: string; subtotal: number; discount: number; couponCode: string | null; total: number; items: { name: string; qty: number }[] };
 
 const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
 
@@ -20,11 +20,13 @@ type Ctx = {
   cartOpen: boolean; setCartOpen: (v: boolean) => void;
   navOpen: boolean; setNavOpen: (v: boolean) => void;
   compareOpen: boolean; setCompareOpen: (v: boolean) => void;
+  productId: string | null; setProductId: (v: string | null) => void;
   branch: string; setBranch: (v: string) => void;
   date: string; setDate: (v: string) => void;
   time: string; setTime: (v: string) => void;
   customerName: string; setCustomerName: (v: string) => void;
   customerPhone: string; setCustomerPhone: (v: string) => void;
+  customerEmail: string; setCustomerEmail: (v: string) => void;
   paymentMethod: PaymentMethod; setPaymentMethod: (v: PaymentMethod) => void;
   submitting: boolean;
   order: Order | null; orders: Order[]; orderOpen: boolean; setOrderOpen: (v: boolean) => void;
@@ -60,11 +62,13 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [productId, setProductId] = useState<string | null>(null);
   const [branch, setBranch] = useState(branches[0].name);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
@@ -110,7 +114,7 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
   const removeFromCart = (id: string) => setCart(c => { const next = { ...c }; delete next[id]; return next });
   const clearCart = () => { setCart({}); setBowls([]) };
   const toggleFavorite = (id: string) => setFavorites(f => f.includes(id) ? f.filter(x => x !== id) : [...f, id]);
-  const toggleCompare = (id: string) => { if (compare.includes(id)) setCompare(compare.filter(x => x !== id)); else if (compare.length < 3) setCompare([...compare, id]); else toast('Puedes comparar hasta 3 productos', { description: 'Retira uno para elegir otro.' }) };
+  const toggleCompare = (id: string) => { if (compare.includes(id)) setCompare(compare.filter(x => x !== id)); else if (compare.length < 3) setCompare([...compare, id]); else toast.info('Puedes comparar hasta 3 productos', { description: 'Retira uno para elegir otro.' }) };
   const addReview = (name: string, text: string, stars: number) => { setReviews(r => [...r, { id: 'local-' + Date.now(), name, text, stars }]); toast.success('Opinión guardada en este navegador') };
 
   const applyCoupon = () => {
@@ -140,12 +144,13 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
 
   const submitOrder = (e: React.FormEvent, onEmpty: () => void) => {
     e.preventDefault();
-    if (!count) { toast('Agrega al menos un producto a tu carrito'); onEmpty(); return }
+    if (!count) { toast.info('Tu carrito está vacío', { description: 'Elige un producto del menú para continuar.' }); onEmpty(); return }
     if (!date || !time || new Date(date + 'T' + time).getTime() < Date.now() + 30 * 60000) { toast.error('Elige una hora con al menos 30 minutos de anticipación'); return }
     if (!customerName.trim() || !customerPhone.trim()) { toast.error('Ingresa tu nombre y celular para que te identifiquemos en la sucursal'); return }
+    if (customerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) { toast.error("Escribe un correo electrónico válido"); return }
     if (submitting) return;
 
-    const payload = { branch, pickupDate: date, pickupTime: time, customerName: customerName.trim(), customerPhone: customerPhone.trim(), cart, couponCode: appliedCoupon ?? undefined };
+    const payload = { branch: branches.find(b => b.id === branch || b.name === branch)?.id ?? branch, pickupDate: date, pickupTime: time, customerName: customerName.trim(), customerPhone: customerPhone.trim(), customerEmail: customerEmail.trim(), cart, couponCode: appliedCoupon ?? undefined };
 
     if (paymentMethod === 'cash') {
       setSubmitting(true);
@@ -161,7 +166,10 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
           setOrders(list => [placed, ...list.filter(o => o.id !== placed.id)].slice(0, 25));
           setOrderOpen(true); setCart({}); removeCoupon();
         })
-        .catch(() => toast.error('No pudimos programar tu pedido. Intenta de nuevo.'))
+        .catch(cause => {
+          const code = cause instanceof Error ? cause.message : '';
+          toast.error(code === 'products_sold_out' ? 'Un producto se acaba de agotar. Retíralo del pedido para continuar.' : code === 'availability_unavailable' ? 'No podemos confirmar el inventario en este momento. Intenta de nuevo.' : 'No pudimos programar tu pedido. Intenta de nuevo.');
+        })
         .finally(() => setSubmitting(false));
       return;
     }
@@ -177,6 +185,9 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
         return data;
       })
       .then(data => {
+        const placed: Order = { id: data.orderId, branch: data.branch, date: data.pickupDate, time: data.pickupTime, subtotal: data.subtotal, discount: data.discount, couponCode: data.couponCode, total: data.total, items: data.items, paymentMethod: 'online', status: 'pending_payment' };
+        setOrder(placed);
+        setOrders(list => [placed, ...list.filter(o => o.id !== placed.id)].slice(0, 25));
         setSubmitting(false);
         const WidgetCheckoutCtor = (globalThis as { WidgetCheckout?: typeof WidgetCheckout }).WidgetCheckout;
         if (!WidgetCheckoutCtor) { toast.error('No pudimos cargar el pago en línea. Intenta de nuevo en unos segundos.'); return }
@@ -193,13 +204,17 @@ export function ShakyProvider({ children }: { children: ReactNode }) {
           window.location.href = `${data.redirectUrl}${status === 'APPROVED' ? '&status=success' : status === 'PENDING' ? '&status=pending' : '&status=failed'}`;
         });
       })
-      .catch(() => { setSubmitting(false); toast.error('No pudimos iniciar el pago en línea. Intenta de nuevo o paga en efectivo al recoger.') });
+      .catch(cause => {
+        setSubmitting(false);
+        const code = cause instanceof Error ? cause.message : '';
+        toast.error(code === 'products_sold_out' ? 'Un producto se acaba de agotar. Retíralo del pedido para continuar.' : code === 'availability_unavailable' ? 'No podemos confirmar el inventario en este momento. Intenta de nuevo.' : 'No pudimos iniciar el pago en línea. Intenta de nuevo o paga en efectivo al recoger.');
+      });
   };
 
   return <ShakyCtx.Provider value={{
     cart, favorites, compare, bowls, catalog, addBowl, cartOpen, setCartOpen, navOpen, setNavOpen,
-    compareOpen, setCompareOpen, branch, setBranch, date, setDate, time, setTime,
-    customerName, setCustomerName, customerPhone, setCustomerPhone, paymentMethod, setPaymentMethod, submitting,
+    compareOpen, setCompareOpen, productId, setProductId, branch, setBranch, date, setDate, time, setTime,
+    customerName, setCustomerName, customerPhone, setCustomerPhone, customerEmail, setCustomerEmail, paymentMethod, setPaymentMethod, submitting,
     order, orders, orderOpen, setOrderOpen, reviews, reviewOpen, setReviewOpen, addReview,
     count, subtotal, discount, total, add, changeQty, removeFromCart, clearCart, toggleFavorite, toggleCompare, submitOrder,
     couponInput, setCouponInput, appliedCoupon, couponError, applyCoupon, removeCoupon,

@@ -32,6 +32,7 @@ export function NewsletterSection() {
   const [consent, setConsent] = useState(false);
   const [touched, setTouched] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
   return (
     <section className="nl">
@@ -49,12 +50,19 @@ export function NewsletterSection() {
           ) : (
             <form
               className="nl-form"
-              onSubmit={e => {
+              onSubmit={async e => {
                 e.preventDefault();
                 setTouched(true);
                 if (!email.trim() || !consent) return;
-                setSent(true);
-                toast.success('Te suscribiste al boletín Shaky');
+                if (sending) return;
+                setSending(true);
+                try {
+                  const response = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), consent }) });
+                  if (!response.ok) throw new Error('No pudimos guardar tu suscripción. Inténtalo de nuevo.');
+                  setSent(true);
+                  toast.success('Tu suscripción quedó guardada');
+                } catch (error) { toast.error(error instanceof Error ? error.message : 'Inténtalo de nuevo.'); }
+                finally { setSending(false); }
               }}
             >
               <label className="sr-only" htmlFor="newsletter-email">Tu correo electrónico</label>
@@ -66,8 +74,8 @@ export function NewsletterSection() {
                   value={email} onChange={e => setEmail(e.target.value)}
                 />
               </span>
-              <button className="nl-submit" type="submit">
-                Suscribirme <ArrowRight size={20} aria-hidden="true" />
+              <button className="nl-submit" type="submit" disabled={sending}>
+                {sending ? "Guardando…" : "Suscribirme"} <ArrowRight size={20} aria-hidden="true" />
               </button>
 
               {/* Sin marcar de salida: el consentimiento para recibir correos

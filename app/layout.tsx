@@ -4,6 +4,7 @@ import { ShakyProvider } from "@/components/shaky-store";
 import { ShakyChrome, ShakyFooter } from "@/components/shaky-chrome";
 import { ShakyDialogs } from "@/components/shaky-dialogs";
 import { SiteChrome } from "@/components/site-chrome";
+import { ProductAvailabilityProvider } from "@/components/product-availability";
 import "./globals.css";
 import "./sections.css";
 import "./refinements.css";
@@ -22,10 +23,17 @@ import "./cart-sheet.css";
 import "./section-drip.css";
 import "./comunidad-light.css";
 import "./home-legacy.css";
+import "./home-menu.css";
+import "./editorial-images.css";
+import "./quiz.css";
+import "./notifications.css";
+import "./admin.css";
 
 export const metadata: Metadata = {
   title: "Mr. Shaky Nutribar | Comida real para cada objetivo",
   description: "Explora el menú de Mr. Shaky, planifica tu pedido y únete a nuestra comunidad.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Mr. Shaky" },
   other: {
     "codex-preview": "development",
   },
@@ -33,7 +41,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/mascot.png",
     shortcut: "/mascot.png",
-    apple: "/mascot.png",
+    apple: "/logo.png",
   },
 };
 
@@ -48,6 +56,7 @@ export default function RootLayout({
         {/* Widget de Wompi: tokeniza la tarjeta en su propio iframe, esta app nunca ve el número. */}
         <Script src="https://checkout.wompi.co/widget.js" strategy="afterInteractive" />
         <ShakyProvider>
+          <ProductAvailabilityProvider>
           <SiteChrome>
             <ShakyChrome />
           </SiteChrome>
@@ -56,6 +65,7 @@ export default function RootLayout({
             <ShakyFooter />
           </SiteChrome>
           <ShakyDialogs />
+          </ProductAvailabilityProvider>
         </ShakyProvider>
       </body>
     </html>

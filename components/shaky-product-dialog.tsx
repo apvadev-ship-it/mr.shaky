@@ -3,6 +3,7 @@ import { Fragment, useState } from 'react';
 import { ArrowLeftRight, Bird, Dumbbell, Flame, Heart, Leaf, Minus, Plus, Scale, ShoppingBag, Sparkles, Wheat, X } from 'lucide-react';
 import { money, type Product } from '@/lib/demo-data';
 import { MacroRings, macroDeltas } from '@/components/shaky-macro-rings';
+import { useProductAvailability } from '@/components/product-availability';
 
 /* Sellos y rasgos derivados de los datos del producto, no escritos a mano. */
 function badge(p: Product) {
@@ -23,12 +24,14 @@ function traits(p: Product) {
 }
 
 export function ProductDetail({
-  p, onAdd, onClose, favorite, onFavorite,
+  p, onAdd, onClose, favorite, onFavorite, soldOut = false,
 }: {
   p: Product; onAdd: (qty: number) => void;
-  onClose: () => void; favorite: boolean; onFavorite: () => void;
+  onClose: () => void; favorite: boolean; onFavorite: () => void; soldOut?: boolean;
 }) {
   const [qty, setQty] = useState(1);
+  const [photo, setPhoto] = useState(0);
+  const photos = p.images?.length ? p.images : [p.image];
   const { icon: BadgeIcon, text: badgeText } = badge(p);
 
   return (
@@ -37,8 +40,11 @@ export function ProductDetail({
 
       <div className="pd-hero">
         <figure className="pd-shot">
-          <img src={p.image} alt={p.name} />
+          <img src={photos[photo] || photos[0]} alt={`${p.name}, foto ${photo + 1}`} />
           <figcaption className="pd-badge"><BadgeIcon size={15} aria-hidden="true" />{badgeText}</figcaption>
+          {photos.length > 1 && <div className="pd-gallery" aria-label={`Fotos de ${p.name}`}>
+            {photos.map((src, i) => <button type="button" key={src} className={photo === i ? 'selected' : ''} aria-label={`Ver foto ${i + 1} de ${p.name}`} aria-pressed={photo === i} onClick={() => setPhoto(i)}><img src={src} alt="" /></button>)}
+          </div>}
         </figure>
 
         <div className="pd-copy">
@@ -82,10 +88,11 @@ export function ProductDetail({
 
       <footer className="pd-foot">
         <p className="pd-allergens">{p.allergens}</p>
-        <button type="button" className="pd-add" onClick={() => onAdd(qty)}>
+        {soldOut && <p className="pd-sold-out" role="status">Este producto está agotado por ahora.</p>}
+        <button type="button" className="pd-add" disabled={soldOut} onClick={() => onAdd(qty)}>
           <ShoppingBag size={20} aria-hidden="true" />
-          Agregar al pedido
-          <span>{money(p.price * qty)}</span>
+          {soldOut ? 'Agotado' : 'Agregar al pedido'}
+          {!soldOut && <span>{money(p.price * qty)}</span>}
         </button>
       </footer>
     </div>
@@ -93,6 +100,7 @@ export function ProductDetail({
 }
 
 export function CompareView({ items, onClose, onAdd }: { items: Product[]; onClose: () => void; onAdd: (id: string) => void }) {
+  const { soldOutIds } = useProductAvailability();
   const [a, b] = items;
   const pair = items.length === 2;
   return (
@@ -118,8 +126,8 @@ export function CompareView({ items, onClose, onAdd }: { items: Product[]; onClo
                   <p>{p.description}</p>
                   <strong>{money(p.price)}</strong>
                   <MacroRings p={p} compact />
-                  <button type="button" className="cmp-add" onClick={() => onAdd(p.id)}>
-                    <Plus size={17} aria-hidden="true" />Agregar
+                  <button type="button" className="cmp-add" disabled={soldOutIds.has(p.id)} onClick={() => onAdd(p.id)}>
+                    <Plus size={17} aria-hidden="true" />{soldOutIds.has(p.id) ? 'Agotado' : 'Agregar'}
                   </button>
                 </article>
               </Fragment>

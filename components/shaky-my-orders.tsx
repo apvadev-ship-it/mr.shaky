@@ -1,5 +1,5 @@
 "use client";
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   CalendarDays, Check, ChevronRight, ClipboardList, Clock, CreditCard, Home,
@@ -7,6 +7,9 @@ import {
 } from 'lucide-react';
 import { money, products, storeAddress } from '@/lib/demo-data';
 import { useShaky, type Order } from '@/components/shaky-store';
+import { OrderPushOptIn } from '@/components/shaky-order-push-optin';
+import { toast } from 'sonner';
+import { useProductAvailability } from '@/components/product-availability';
 
 /* Los pedidos guardan el estado que maneja la tienda; aqui se traduce al
    lenguaje del seguimiento. El sistema no cancela pedidos todavia, asi que
@@ -20,7 +23,8 @@ const STAGES = [
 
 function stageOf(o: Order) {
   if (o.status === 'completed') return 3;
-  if (o.status === 'paid' || o.status === 'pending_pickup') return 1;
+  if (o.status === 'onway') return 2;
+  if (o.status === 'preparing') return 1;
   return 0;
 }
 
@@ -35,6 +39,7 @@ const FILTERS = [
 function filterOf(o: Order) {
   if (o.status === 'cancelled') return 'cancelled';
   if (o.status === 'completed') return 'done';
+  if (o.status === 'onway') return 'onway';
   return 'preparing';
 }
 
@@ -53,14 +58,16 @@ function prettyDate(iso: string) {
 
 function StatusChip({ o }: { o: Order }) {
   const kind = filterOf(o);
-  const Icon = kind === 'done' ? Check : kind === 'cancelled' ? XCircle : Package;
-  const text = kind === 'done' ? 'Entregado' : kind === 'cancelled' ? 'Cancelado' : 'En preparación';
+  const Icon = kind === 'done' ? Check : kind === 'cancelled' ? XCircle : kind === 'onway' ? Truck : Package;
+  const text = kind === 'done' ? 'Entregado' : kind === 'cancelled' ? 'Cancelado' : kind === 'onway' ? 'En camino' : o.status === 'pending_payment' ? 'Esperando pago' : stageOf(o) === 0 ? 'Confirmado' : 'En preparación';
   return <span className={'mo-chip mo-chip-' + kind}><Icon size={16} aria-hidden="true" />{text}</span>;
 }
 
 /* --- Tarjeta del pedido en curso ------------------------------------- */
 function CurrentOrder({ o }: { o: Order }) {
   const stage = stageOf(o);
+  const headline = stage === 3 ? <>¡Tu pedido fue <em>entregado!</em></> : stage === 2 ? <>¡Tu pedido <em>va en camino!</em></> : stage === 1 ? <>Tu pedido está <em>en preparación</em></> : o.status === 'pending_payment' ? <>Estamos <em>confirmando tu pago</em></> : <>Tu pedido está <em>confirmado</em></>;
+  const lead = stage === 3 ? 'Gracias por tu compra. Puedes repetirlo cuando quieras.' : stage === 2 ? 'Tu pedido ya salió. Mantente atento a la llegada.' : stage === 1 ? 'Estamos preparando tu comida con todo el sabor y la calidad de siempre.' : o.status === 'pending_payment' ? 'En cuanto se confirme el pago, la sucursal comenzará a prepararlo.' : 'La sucursal ya recibió tu pedido y pronto comenzará a prepararlo.';
   return (
     <section className="mo-current" aria-label="Tu pedido actual">
       <header className="mo-current-head">
@@ -69,12 +76,10 @@ function CurrentOrder({ o }: { o: Order }) {
       </header>
 
       <h2 className="mo-current-title">
-        {stage === 3 ? <>¡Tu pedido fue <em>entregado!</em></> : <>¡Tu pedido <em>va en camino!</em></>}
+        {headline}
       </h2>
       <p className="mo-current-lead">
-        {stage === 3
-          ? 'Gracias por tu compra. Puedes repetirlo cuando quieras.'
-          : 'Estamos preparando tu comida con todo el sabor y la calidad de siempre.'}
+        {lead}
       </p>
 
       <ol className="mo-track">
@@ -113,6 +118,7 @@ function CurrentOrder({ o }: { o: Order }) {
         <span>Total del pedido</span>
         <strong>{money(o.total)}</strong>
       </footer>
+      {!['completed', 'cancelled'].includes(o.status) && <OrderPushOptIn orderId={o.id} />}
     </section>
   );
 }
@@ -184,7 +190,36 @@ function HistoryRow({ o, onRepeat }: { o: Order; onRepeat: (o: Order) => void })
 
 export function MyOrders() {
   const { order, orders, add } = useShaky();
+  const { soldOutIds } = useProductAvailability();
   const [filter, setFilter] = useState<string>('all');
+  const [liveStatuses, setLiveStatuses] = useState<Record<string, string>>({});
+  const observedStatuses = useRef<Record<string, string>>({});
+
+  useEffect(() => {
+    const active = (order && !['completed', 'cancelled'].includes(order.status) ? order : null)
+      ?? orders.find((item) => !['completed', 'cancelled'].includes(item.status));
+    if (!active) return;
+    let stopped = false;
+    const refresh = async () => {
+      try {
+        const response = await fetch(`/api/orders/${encodeURIComponent(active.id)}`, { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json() as { status?: string };
+        if (data.status && !stopped) {
+          const previous = observedStatuses.current[active.id] ?? active.status;
+          observedStatuses.current[active.id] = data.status;
+          if (previous !== data.status) {
+            const labels: Record<string, string> = { pending_pickup: 'Pedido confirmado', preparing: 'Tu pedido está en preparación', onway: 'Tu pedido va en camino', completed: 'Tu pedido fue entregado', cancelled: 'Tu pedido fue cancelado' };
+            toast.info(labels[data.status] ?? 'El estado de tu pedido cambió', { description: 'Actualizamos el seguimiento de tu pedido.' });
+          }
+          setLiveStatuses((current) => current[active.id] === data.status ? current : { ...current, [active.id]: data.status! });
+        }
+      } catch { /* El pedido sigue disponible aunque el estado tarde en sincronizar. */ }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 20000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [order, orders]);
 
   const repeat = (o: Order) => {
     // Los pedidos guardan el nombre; el producto se resuelve del catálogo.
@@ -192,14 +227,16 @@ export function MyOrders() {
     let missing = 0;
     for (const i of o.items) {
       const p = byName(i.name);
-      if (!p) { missing++; continue }
+      if (!p || soldOutIds.has(p.id)) { missing++; continue }
       for (let n = 0; n < i.qty; n++) add(p.id);
     }
     if (missing) toastMissing(missing);
   };
 
-  const shown = filter === 'all' ? orders : orders.filter(o => filterOf(o) === filter);
-  const countOf = (key: string) => key === 'all' ? orders.length : orders.filter(o => filterOf(o) === key).length;
+  const liveOrder = order ? { ...order, status: liveStatuses[order.id] ?? order.status } : null;
+  const liveOrders = orders.map((item) => ({ ...item, status: liveStatuses[item.id] ?? item.status }));
+  const shown = filter === 'all' ? liveOrders : liveOrders.filter(o => filterOf(o) === filter);
+  const countOf = (key: string) => key === 'all' ? liveOrders.length : liveOrders.filter(o => filterOf(o) === key).length;
 
   return (
     <main className="mo">
@@ -217,8 +254,8 @@ export function MyOrders() {
         <span className="sect-drip" aria-hidden="true" />
         <div className="mo-grid">
         <div className="mo-left"><div className="mo-inner">
-          {order
-            ? <CurrentOrder o={order} />
+          {liveOrder
+            ? <CurrentOrder o={liveOrder} />
             : (
               <section className="mo-current mo-current-empty">
                 <span className="mo-eyebrow">Tu pedido actual</span>

@@ -1,55 +1,43 @@
 "use client";
-import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, BarChart3, Check } from 'lucide-react';
+import { Check, Star, MessageSquare, ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { products, money } from '@/lib/demo-data';
+import { ProductDetail, CompareView } from './shaky-product-dialog';
 import { Choice } from './shaky-shared';
 import { useShaky } from './shaky-store';
+import { useProductAvailability } from './product-availability';
 
-function Review({ r }: { r: { name: string; stars: number; text: string } }) {
-  return <article className="review"><div className="rating" aria-label={`${r.stars} de 5 estrellas`}>{'★'.repeat(r.stars)}{'☆'.repeat(5 - r.stars)}</div><p>“{r.text}”</p><div className="review-person"><span>{r.name.charAt(0)}</span><strong>{r.name}</strong></div></article>;
+function Review({ r }: { r: { id?: string; name: string; stars: number; text: string } }) {
+  const initials = r.name.trim().split(/\s+/).slice(0, 2).map(n => n.charAt(0)).join('');
+  return <article className="review shaky-review-card">
+    <header className="review-author"><span className="review-avatar" aria-hidden="true">{initials}</span><div><strong>{r.name}</strong><small>{r.id?.startsWith('r') ? 'Opinión de muestra' : 'Opinión guardada en este navegador'}</small></div><MessageSquare size={18} className="review-comment-icon" aria-hidden="true" /></header>
+    <div className="review-stars" aria-label={`${r.stars} de 5 estrellas`}>{[1,2,3,4,5].map(n => <Star key={n} size={16} fill={n <= r.stars ? 'currentColor' : 'none'} className={n <= r.stars ? 'filled' : ''} aria-hidden="true" />)}<span aria-hidden="true">{r.stars}.0</span></div>
+    <blockquote>{r.text}</blockquote>
+  </article>;
 }
 
 export function ShakyDialogs() {
-  const { add, compare, compareOpen, setCompareOpen, toggleCompare, orderOpen, setOrderOpen, order, reviewOpen, setReviewOpen, reviews, addReview } = useShaky();
+  const { soldOutIds } = useProductAvailability();
+  const { add, compare, compareOpen, setCompareOpen, productId, setProductId, favorites, toggleFavorite, orderOpen, setOrderOpen, order, reviewOpen, setReviewOpen, reviews, addReview } = useShaky();
+  const detail = products.find(p => p.id === productId);
   const [reviewName, setReviewName] = useState('');
   const [reviewText, setReviewText] = useState('');
   const [stars, setStars] = useState('5');
   return (
     <>
       <Dialog open={compareOpen} onOpenChange={setCompareOpen}>
-        <DialogContent className="home-legacy shaky-dialog compare-dialog">
-          <DialogTitle>COMPARA TUS FAVORITOS</DialogTitle>
-          <DialogDescription>Selecciona hasta 3 productos en las tarjetas del menú.</DialogDescription>
-          {compare.length ? <>
-            <div className="compare-cards">{compare.map(id => {
-              const p = products.find(p => p.id === id)!;
-              const stats: [keyof typeof p, string, string][] = [['protein', 'Proteína', 'g'], ['carbs', 'Carbohidratos', 'g'], ['fat', 'Grasas', 'g'], ['calories', 'Energía', 'kcal']];
-              const maxes = Object.fromEntries(stats.map(([key]) => [key, Math.max(...compare.map(cid => Number(products.find(p => p.id === cid)![key])))]));
-              return (
-                <div className="compare-card" key={id}>
-                  <button className="compare-card-remove" onClick={() => toggleCompare(id)} aria-label={'Retirar ' + p.name}>×</button>
-                  <div className={`food-sprite compare-photo food-${p.id}`} />
-                  <h3>{p.name}</h3>
-                  <strong className="compare-price">{money(p.price)}</strong>
-                  <div className="compare-stats">{stats.map(([key, label, unit]) => {
-                    const val = Number(p[key]);
-                    const max = maxes[key] || 1;
-                    const isTop = val === max && max > 0;
-                    return (
-                      <div className="compare-stat" key={String(key)}>
-                        <div className="compare-stat-label"><span>{label}</span><span>{val} {unit}</span></div>
-                        <div className="compare-stat-bar"><div className={'compare-stat-fill' + (isTop ? ' top' : '')} style={{ width: `${max ? (val / max) * 100 : 0}%` }} /></div>
-                      </div>
-                    );
-                  })}</div>
-                  <button className="btn" onClick={() => add(id)}>Agregar +</button>
-                </div>
-              );
-            })}</div>
-            <Link className="text-button" href="/menu"><ArrowRight size={17} />Elegir otro producto</Link>
-          </> : <div className="empty"><BarChart3 size={40} /><p>Marca «Comparar» en tus productos favoritos.</p><Link className="btn" href="/menu">Elegir productos</Link></div>}
+        <DialogContent className="shaky-modal wide-modal">
+          <DialogTitle>Compara tus favoritos</DialogTitle>
+          <DialogDescription>Selecciona hasta 3 productos desde el menú.</DialogDescription>
+          <CompareView items={products.filter(p => compare.includes(p.id))} onAdd={add} onClose={() => setCompareOpen(false)} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!detail} onOpenChange={open => { if (!open) setProductId(null) }}>
+        <DialogContent className="shaky-modal">
+          <DialogTitle>{detail?.name || 'Producto'}</DialogTitle>
+          <DialogDescription>Ingredientes y nutrición por porción.</DialogDescription>
+          {detail && <ProductDetail key={detail.id} p={detail} soldOut={soldOutIds.has(detail.id)} favorite={favorites.includes(detail.id)} onFavorite={() => toggleFavorite(detail.id)} onClose={() => setProductId(null)} onAdd={qty => { for (let i = 0; i < qty; i++) add(detail.id); setProductId(null) }} />}
         </DialogContent>
       </Dialog>
       <Dialog open={orderOpen} onOpenChange={setOrderOpen}>
@@ -73,15 +61,15 @@ export function ShakyDialogs() {
       </Dialog>
       <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
         <DialogContent className="home-legacy shaky-dialog review-dialog">
-          <DialogTitle>OPINIONES DE LA FAMILIA</DialogTitle>
-          <DialogDescription>Tu opinión se guarda solo en este navegador.</DialogDescription>
+          <DialogTitle>La familia Shaky opina</DialogTitle>
+          <DialogDescription>Cuéntanos cómo fue tu experiencia. Las opiniones de muestra ilustran el diseño; las nuevas se guardan solo en este navegador.</DialogDescription>
           <div className="all-reviews">{reviews.map(r => <Review key={r.id} r={r} />)}</div>
           <form className="review-form" onSubmit={e => { e.preventDefault(); if (!reviewName.trim() || !reviewText.trim()) return; addReview(reviewName.trim(), reviewText.trim(), Number(stars)); setReviewName(''); setReviewText('') }}>
-            <h3>Cuéntanos qué te pareció</h3>
+            <h3>Tu experiencia cuenta</h3>
             <label className="field"><span>Nombre</span><input required maxLength={40} value={reviewName} onChange={e => setReviewName(e.target.value)} /></label>
             <Choice label="Puntuación" value={stars} onChange={setStars} options={[5, 4, 3, 2, 1].map(n => ({ value: String(n), label: `${n} ${n === 1 ? 'estrella' : 'estrellas'}` }))} />
             <label className="field full"><span>Tu opinión</span><textarea required minLength={8} maxLength={500} value={reviewText} onChange={e => setReviewText(e.target.value)} /></label>
-            <button className="btn" type="submit">Guardar opinión</button>
+            <button className="btn" type="submit">Guardar mi opinión <ArrowRight size={17} aria-hidden="true" /></button>
           </form>
         </DialogContent>
       </Dialog>
