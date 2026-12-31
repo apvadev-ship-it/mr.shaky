@@ -247,7 +247,7 @@ export function ShakyFooter() {
         
         <Link href="/comunidad">Comunidad</Link>
       </div>
-      <span>© {new Date().getFullYear()} Mr. Shaky Nutribar</span>
+      <span>© {new Date().getFullYear()} Mr. Shaky Nutribar<br />Diseño web: <a href="https://krazstudio.com/" target="_blank" rel="noopener" style={{ textDecoration: "underline" }}>Kraz Studio</a></span>
       <div className="footer-tagline"><Crown size={20} />COMIDA QUE<br />IMPULSA PERSONAS</div>
     </footer>
   );

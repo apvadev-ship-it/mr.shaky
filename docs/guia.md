@@ -45,6 +45,12 @@ Copia `.env.example` como `.env.local` y pon tus valores. Ese archivo no se sube
 └── docs/                    Guía e imágenes del README
 ```
 
+## Publicar
+
+Desde tu computador: `npm run build` y luego `npx wrangler deploy`.
+
+Para que cada `push` a `main` publique solo, pon en Cloudflare (Settings > Build > Variables) `NEXT_PUBLIC_INSFORGE_URL` y `NEXT_PUBLIC_INSFORGE_ANON_KEY`, con los valores de `.env.local`. Si faltan, la construcción se detiene y no publica nada. No borres `wrangler.jsonc`: sin él, la publicación se cuelga.
+
 ## Reglas que conviene mantener
 
 - El servidor recalcula precios y descuentos: nunca usa los que manda el navegador.
